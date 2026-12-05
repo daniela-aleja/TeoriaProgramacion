@@ -1,8 +1,8 @@
 import java.util.Scanner;
 public class EJ11_464 {
-    private static int contadorRechazados = 0;
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in);
+        EJ11_464 programa = new EJ11_464();
         boolean hayDatos = false;
         int numGrupos = 0;
         int totalValidos = 0;
@@ -10,23 +10,19 @@ public class EJ11_464 {
         int sumaGeneral = 0;
         int maxGeneral = -1;
         int minGeneral = 101;
-        int contMenciones = 0;
+        int contExperto = 0;
         int mejorGrupo = 0;
         int peorGrupo = 0;
-        double maxPromGrupo = -1.0;
-        double minPromGrupo = 101.0;
+        float maxPromGrupo = -1.0f;
+        float minPromGrupo = 101.0f;
         int opcionMenu;
         do {
-            System.out.println("\n--- MENÚ ADMINISTRACIÓN DE ACADEMIA ---");
-            System.out.println("1. Registrar y evaluar nuevos grupos");
+            System.out.println("--- MENÚ SISTEMA DE ADMINISTRACIÓN DE ACADEMIA ---");
+            System.out.println("1. Registrar y evaluar nuevos grupos de participantes");
             System.out.println("2. Consultar último informe general");
             System.out.println("3. Salir del sistema");
             System.out.print("Seleccione una opción: ");
-            while (!scanner.hasNextInt()) {
-                System.out.print("Entrada inválida. Ingrese un número (1-3): ");
-                scanner.next();
-            }
-            opcionMenu = scanner.nextInt();
+            opcionMenu = sc.nextInt();
             switch (opcionMenu) {
                 case 1:
                     totalValidos = 0;
@@ -34,53 +30,61 @@ public class EJ11_464 {
                     sumaGeneral = 0;
                     maxGeneral = -1;
                     minGeneral = 101;
-                    contMenciones = 0;
-                    maxPromGrupo = -1.0;
-                    minPromGrupo = 101.0;
-                    contadorRechazados = 0;
-                    numGrupos = validarRango(scanner, "Ingrese la cantidad de grupos a evaluar (1 - 30): ", 1, 30);
-                    totalRechazados += contadorRechazados;
+                    contExperto = 0;
+                    maxPromGrupo = -1.0f;
+                    minPromGrupo = 101.0f;
+                    System.out.print("Ingrese la cantidad de grupos de participantes (1 - 30): ");
+                    numGrupos = sc.nextInt();
+                    while (numGrupos < 1 || numGrupos > 30) {
+                        totalRechazados++;
+                        System.out.print("Cantidad fuera de rango (1 - 30). Intente nuevamente: ");
+                        numGrupos = sc.nextInt();
+                    }
                     for (int g = 1; g <= numGrupos; g++) {
-                        System.out.println("\n=== GRUPO ACADÉMICO " + g + " ===");
+                        System.out.println("=== GRUPO DE PARTICIPANTES " + g + " ===");
                         int sumaParcial = 0;
                         int maxParcial = -1;
                         int minParcial = 101;
                         int rechGrupo = 0;
                         for (int r = 1; r <= 5; r++) {
-                            contadorRechazados = 0;
-                            int puntos = validarRango(scanner, "Ingrese puntaje obtenido (0 - 100) participante " + r + ": ", 0, 100);
-                            rechGrupo += contadorRechazados;
+                            System.out.print("Ingrese nivel alcanzado en puntos (0 - 100) registro " + r + ": ");
+                            int nivel = sc.nextInt();
+                            while (nivel < 0 || nivel > 100) {
+                                rechGrupo++;
+                                totalRechazados++;
+                                System.out.print("Puntaje fuera de rango (0 - 100 puntos). Intente nuevamente: ");
+                                nivel = sc.nextInt();
+                            }
                             totalValidos++;
-                            sumaParcial += puntos;
-                            sumaGeneral += puntos;
-                            if (puntos > maxParcial) maxParcial = puntos;
-                            if (puntos < minParcial) minParcial = puntos;
-                            if (puntos > maxGeneral) maxGeneral = puntos;
-                            if (puntos < minGeneral) minGeneral = puntos;
+                            sumaParcial += nivel;
+                            sumaGeneral += nivel;
+                            if (nivel > maxParcial) maxParcial = nivel;
+                            if (nivel < minParcial) minParcial = nivel;
+                            if (nivel > maxGeneral) maxGeneral = nivel;
+                            if (nivel < minGeneral) minGeneral = nivel;
                             //Casos especiales anidados
-                            if (puntos >= 95) {
-                                contMenciones++;
+                            if (nivel >= 90) {
+                                contExperto++;
                                 if (r == 1) {
-                                    System.out.println("  * INICIO DESTACADO en participante 1 (Mención de Honor)");
+                                    System.out.println("  * DOMINIO INICIAL DESTACADO en participante 1 (Beca de Mérito)");
                                 } else {
-                                    System.out.println("  * Condición Especial: ¡Mención de Honor otorgada!");
+                                    System.out.println("  * Condición Especial: ¡Nivel experto de aprendizaje alcanzado!");
                                 }
                             }
-                            if (puntos < 40 && r == 5) {
-                                System.out.println("  ! CIERRE CRÍTICO en participante 5");
+                            if (nivel < 40 && r == 5) {
+                                System.out.println("CIERRE CRÍTICO en participante 5 (Alerta de Refuerzo Académico)");
                             }
-                            String categoriaReg = clasificarEvaluacion(puntos);
-                            System.out.println("Participante " + r + " = " + puntos + " | Clasificación: " + categoriaReg);
+                            String categoriaReg = programa.clasificarNivel(nivel);
+                            System.out.println("Participante " + r + " = " + nivel + " puntos | Clasificación: " + categoriaReg);
                         }
-                        totalRechazados += rechGrupo;
-                        double promParcial = sumaParcial / 5.0;
-                        String clasifGrupo = clasificarGrupo(promParcial);
-                        System.out.println("\n--- INFORME PARCIAL GRUPO " + g + " ---");
+                        float promParcial = sumaParcial / 5.0f;
+                        String clasifGrupo = programa.clasificarGrupo(promParcial);
+                        System.out.println("--- INFORME PARCIAL GRUPO " + g + " ---");
                         System.out.println("Válidos: 5 | Rechazados: " + rechGrupo);
-                        System.out.println("Total puntos del grupo : " + sumaParcial);
-                        System.out.printf("Promedio del grupo     : %.2f pts -> %s%n", promParcial, clasifGrupo);
-                        System.out.println("Nota máxima del grupo  : " + maxParcial + " pts");
-                        System.out.println("Nota mínima del grupo  : " + minParcial + " pts");
+                        System.out.println("Puntaje total grupo       : " + sumaParcial + " puntos");
+                        System.out.printf("Promedio del grupo        : %.2f puntos -> %s%n", promParcial, clasifGrupo);
+                        System.out.println("Nivel máximo grupo        : " + maxParcial + " puntos");
+                        System.out.println("Nivel mínimo grupo        : " + minParcial + " puntos");
                         if (promParcial > maxPromGrupo) {
                             maxPromGrupo = promParcial;
                             mejorGrupo = g;
@@ -91,93 +95,80 @@ public class EJ11_464 {
                         }
                     }
                     hayDatos = true;
-                    mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
-                            sumaGeneral, maxGeneral, minGeneral, contMenciones,
+                    programa.mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
+                            sumaGeneral, maxGeneral, minGeneral, contExperto,
                             mejorGrupo, maxPromGrupo, peorGrupo, minPromGrupo);
                     break;
                 case 2:
-                    mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
-                            sumaGeneral, maxGeneral, minGeneral, contMenciones,
+                    programa.mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
+                            sumaGeneral, maxGeneral, minGeneral, contExperto,
                             mejorGrupo, maxPromGrupo, peorGrupo, minPromGrupo);
                     break;
                 case 3:
-                    System.out.println("Finalizando sistema de administración académica...");
+                    System.out.println("Cerrando sistema de administración de academia de forma segura...");
                     break;
                 default:
-                    System.out.println("Opción incorrecta. Por favor ingrese 1, 2 o 3.");
+                    System.out.println("Opción no válida. Seleccione 1, 2 o 3.");
+                    break;
             }
         } while (opcionMenu != 3);
-        scanner.close();
+        sc.close();
     }
-    public static int validarRango(Scanner scanner, String mensaje, int min, int max) {
-        int dato;
-        System.out.print(mensaje);
-        while (true) {
-            if (scanner.hasNextInt()) {
-                dato = scanner.nextInt();
-                if (dato >= min && dato <= max) {
-                    return dato;
-                }
-            } else {
-                scanner.next();
-            }
-            contadorRechazados++;
-            System.out.print("Error: Dato fuera de rango (" + min + " - " + max + "). Intente nuevamente: ");
-        }
-    }
-    public static String clasificarEvaluacion(int p) {
-        if (p < 60) {
-            if (p < 40) return "MUY BAJO";
-            else        return "BAJO";
+    public String clasificarNivel(int nivel) {
+        if (nivel < 60) {
+            if (nivel < 40) return "INICIAL";
+            else            return "BÁSICO";
         } else {
-            int decena = p / 10;
-            switch (decena) {
-                case 6:
-                case 7:  return "MEDIO";
-                case 8:  return "ALTO";
-                default: return "EXCELENTE";
+            int tramo = nivel / 15;
+            switch (tramo) {
+                case 4:
+                    return "INTERMEDIO";
+                case 5:
+                    return "AVANZADO";
+                default:
+                    return "EXPERTO";
             }
         }
     }
-    public static String clasificarGrupo(double promedio) {
-        if (promedio < 60)      return "GRUPO BAJO";
-        else if (promedio < 80) return "GRUPO MEDIO";
-        else if (promedio < 90) return "GRUPO ALTO";
-        else                    return "GRUPO EXCELENTE";
+    public String clasificarGrupo(float promedio) {
+        if (promedio < 60.0f)      return "GRUPO INICIAL";
+        else if (promedio < 75.0f) return "GRUPO INTERMEDIO";
+        else if (promedio < 90.0f) return "GRUPO AVANZADO";
+        else                       return "GRUPO EXPERTO";
     }
-    public static void mostrarInformeGeneral(boolean datosCargados, int totalGrupos, int totalValid,
-                                             int totalRechaz, int sumaGen, int maxGen, int minGen,
-                                             int menciones, int mejorGrp, double maxPromGrp,
-                                             int peorGrp, double minPromGrp) {
+    public void mostrarInformeGeneral(boolean datosCargados, int totalGrupos, int totalValid,
+                                      int totalRechaz, int sumaGen, int maxGen, int minGen,
+                                      int nivelExperto, int mejorGrp, float maxPromGrp,
+                                      int peorGrp, float minPromGrp) {
         if (!datosCargados) {
-            System.out.println("Aviso: No existen registros procesados para consultar.");
+            System.out.println("Aviso: Aún no se han procesado evaluaciones para consultar.");
             return;
         }
         int totalIntentos = totalValid + totalRechaz;
-        double promGen = (totalValid > 0) ? ((double) sumaGen / totalValid) : 0.0;
-        double porcValid = (totalIntentos > 0) ? ((totalValid * 100.0) / totalIntentos) : 0.0;
-        double porcMenciones = (totalValid > 0) ? ((menciones * 100.0) / totalValid) : 0.0;
+        float promGen = (totalValid > 0) ? ((float) sumaGen / totalValid) : 0.0f;
+        float porcValid = (totalIntentos > 0) ? ((totalValid * 100.0f) / totalIntentos) : 0.0f;
+        float porcExperto = (totalValid > 0) ? ((nivelExperto * 100.0f) / totalValid) : 0.0f;
         String estadoAcademia;
-        if (promGen < 60)      estadoAcademia = "ACADEMIA CON RENDIMIENTO BAJO";
-        else if (promGen < 80) estadoAcademia = "ACADEMIA CON RENDIMIENTO MEDIO";
-        else if (promGen < 90) estadoAcademia = "ACADEMIA CON BUEN RENDIMIENTO";
-        else                   estadoAcademia = "ACADEMIA CON RENDIMIENTO EXCELENTE";
+        if (promGen < 60.0f)      estadoAcademia = "PROGRESO ACADÉMICO INICIAL";
+        else if (promGen < 75.0f) estadoAcademia = "PROGRESO ACADÉMICO INTERMEDIO";
+        else if (promGen < 90.0f) estadoAcademia = "BUEN PROGRESO DE APRENDIZAJE";
+        else                      estadoAcademia = "PROGRESO DE APRENDIZAJE EXCELENTE";
         System.out.println("\n====================================================");
-        System.out.println("          INFORME GENERAL DE LA ACADEMIA            ");
+        System.out.println("     INFORME GENERAL DE ADMINISTRACIÓN DE ACADEMIA  ");
         System.out.println("====================================================");
-        System.out.println("Grupos evaluados                  : " + totalGrupos);
-        System.out.println("Acumulado total de puntos         : " + sumaGen);
+        System.out.println("Grupos procesados                 : " + totalGrupos);
+        System.out.println("Puntaje total acumulado           : " + sumaGen + " puntos");
         System.out.printf("Registros válidos                 : %d (%.2f%%)%n", totalValid, porcValid);
         System.out.println("Registros rechazados              : " + totalRechaz);
-        System.out.printf("Promedio general institucional    : %.2f pts%n", promGen);
-        System.out.println("Calificación máxima registrada    : " + maxGen + " pts");
-        System.out.println("Calificación mínima registrada    : " + minGen + " pts");
-        System.out.printf("Menciones de honor (95+ pts)      : %d (%.2f%%)%n", menciones, porcMenciones);
+        System.out.printf("Promedio general por participante : %.2f puntos%n", promGen);
+        System.out.println("Nivel máximo alcanzado            : " + maxGen + " puntos");
+        System.out.println("Nivel mínimo alcanzado            : " + minGen + " puntos");
+        System.out.printf("Nivel experto (90+ puntos)        : %d (%.2f%%)%n", nivelExperto, porcExperto);
         System.out.println("Clasificación general             : " + estadoAcademia);
         System.out.println("--- COMPARACIÓN ENTRE GRUPOS ---");
-        System.out.printf("Grupo destacado: Grupo %d (Promedio: %.2f pts)%n", mejorGrp, maxPromGrp);
-        System.out.printf("Grupo a reforzar: Grupo %d (Promedio: %.2f pts)%n", peorGrp, minPromGrp);
-        System.out.printf("Brecha entre grupos               : %.2f pts%n", (maxPromGrp - minPromGrp));
+        System.out.printf("Mejor grupo: Grupo %d (Promedio: %.2f puntos)%n", mejorGrp, maxPromGrp);
+        System.out.printf("Menor grupo: Grupo %d (Promedio: %.2f puntos)%n", peorGrp, minPromGrp);
+        System.out.printf("Diferencia entre grupos           : %.2f puntos%n", (maxPromGrp - minPromGrp));
         System.out.println("====================================================");
     }
 }

@@ -1,8 +1,8 @@
 import java.util.Scanner;
 public class EJ16_469 {
-    private static int contadorRechazados = 0;
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in);
+        EJ16_469 programa = new EJ16_469();
         boolean hayDatos = false;
         int numGrupos = 0;
         int totalValidos = 0;
@@ -13,20 +13,16 @@ public class EJ16_469 {
         int contVip = 0;
         int mejorGrupo = 0;
         int peorGrupo = 0;
-        double maxPromGrupo = -1.0;
-        double minPromGrupo = 10001.0;
+        float maxPromGrupo = -1.0f;
+        float minPromGrupo = 10001.0f;
         int opcionMenu;
         do {
-            System.out.println("\n--- MENÚ SISTEMA BANCARIO ---");
+            System.out.println("--- MENÚ SISTEMA BANCARIO ---");
             System.out.println("1. Registrar y validar nuevos grupos de clientes");
             System.out.println("2. Consultar último informe general");
             System.out.println("3. Salir del sistema");
             System.out.print("Seleccione una opción: ");
-            while (!scanner.hasNextInt()) {
-                System.out.print("Entrada inválida. Ingrese un número (1-3): ");
-                scanner.next();
-            }
-            opcionMenu = scanner.nextInt();
+            opcionMenu = sc.nextInt();
             switch (opcionMenu) {
                 case 1:
                     totalValidos = 0;
@@ -35,21 +31,30 @@ public class EJ16_469 {
                     maxGeneral = -1;
                     minGeneral = 10001;
                     contVip = 0;
-                    maxPromGrupo = -1.0;
-                    minPromGrupo = 10001.0;
-                    contadorRechazados = 0;
-                    numGrupos = validarRango(scanner, "Ingrese la cantidad de grupos de clientes (1 - 30): ", 1, 30);
-                    totalRechazados += contadorRechazados;
+                    maxPromGrupo = -1.0f;
+                    minPromGrupo = 10001.0f;
+                    System.out.print("Ingrese la cantidad de grupos de clientes (1 - 30): ");
+                    numGrupos = sc.nextInt();
+                    while (numGrupos < 1 || numGrupos > 30) {
+                        totalRechazados++;
+                        System.out.print("Cantidad fuera de rango (1 - 30). Intente nuevamente: ");
+                        numGrupos = sc.nextInt();
+                    }
                     for (int g = 1; g <= numGrupos; g++) {
-                        System.out.println("\n=== GRUPO DE CLIENTES " + g + " ===");
+                        System.out.println("=== GRUPO DE CLIENTES " + g + " ===");
                         int sumaParcial = 0;
                         int maxParcial = -1;
                         int minParcial = 10001;
                         int rechGrupo = 0;
                         for (int r = 1; r <= 5; r++) {
-                            contadorRechazados = 0;
-                            int saldo = validarRango(scanner, "Ingrese saldo disponible ($0 - $10000) registro " + r + ": ", 0, 10000);
-                            rechGrupo += contadorRechazados;
+                            System.out.print("Ingrese saldo en dólares ($0 - $10000) registro " + r + ": ");
+                            int saldo = sc.nextInt();
+                            while (saldo < 0 || saldo > 10000) {
+                                rechGrupo++;
+                                totalRechazados++;
+                                System.out.print("Saldo fuera de rango ($0 - $10000). Intente nuevamente: ");
+                                saldo = sc.nextInt();
+                            }
                             totalValidos++;
                             sumaParcial += saldo;
                             sumaGeneral += saldo;
@@ -61,26 +66,25 @@ public class EJ16_469 {
                             if (saldo >= 9000) {
                                 contVip++;
                                 if (r == 1) {
-                                    System.out.println("  * APERTURA PREFERENCIAL en cliente 1 (Cuenta VIP)");
+                                    System.out.println("  * DEPÓSITO INICIAL PREFERENTE en cliente 1 (Bono de Apertura VIP)");
                                 } else {
-                                    System.out.println("  * Condición Especial: ¡Cliente califica para Cuenta VIP!");
+                                    System.out.println("  * Condición Especial: ¡Cuenta de alto patrimonio registrada!");
                                 }
                             }
                             if (saldo < 1000 && r == 5) {
-                                System.out.println("  ! CIERRE CRÍTICO en cliente 5 (Alerta de Liquidez)");
+                                System.out.println("CIERRE CRÍTICO en cliente 5 (Alerta de Saldo Mínimo)");
                             }
-                            String categoriaReg = clasificarSaldo(saldo);
+                            String categoriaReg = programa.clasificarSaldo(saldo);
                             System.out.println("Cliente " + r + " = $" + saldo + " | Clasificación: " + categoriaReg);
                         }
-                        totalRechazados += rechGrupo;
-                        double promParcial = sumaParcial / 5.0;
-                        String clasifGrupo = clasificarGrupo(promParcial);
-                        System.out.println("\n--- INFORME PARCIAL GRUPO " + g + " ---");
+                        float promParcial = sumaParcial / 5.0f;
+                        String clasifGrupo = programa.clasificarGrupo(promParcial);
+                        System.out.println("--- INFORME PARCIAL GRUPO " + g + " ---");
                         System.out.println("Válidos: 5 | Rechazados: " + rechGrupo);
-                        System.out.println("Capital total grupo    : $" + sumaParcial);
-                        System.out.printf("Promedio del grupo     : $%.2f -> %s%n", promParcial, clasifGrupo);
-                        System.out.println("Saldo máximo del grupo : $" + maxParcial);
-                        System.out.println("Saldo mínimo del grupo : $" + minParcial);
+                        System.out.println("Capital total grupo       : $" + sumaParcial);
+                        System.out.printf("Promedio del grupo        : $%.2f -> %s%n", promParcial, clasifGrupo);
+                        System.out.println("Saldo máximo grupo        : $" + maxParcial);
+                        System.out.println("Saldo mínimo grupo        : $" + minParcial);
                         if (promParcial > maxPromGrupo) {
                             maxPromGrupo = promParcial;
                             mejorGrupo = g;
@@ -91,12 +95,12 @@ public class EJ16_469 {
                         }
                     }
                     hayDatos = true;
-                    mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
+                    programa.mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
                             sumaGeneral, maxGeneral, minGeneral, contVip,
                             mejorGrupo, maxPromGrupo, peorGrupo, minPromGrupo);
                     break;
                 case 2:
-                    mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
+                    programa.mostrarInformeGeneral(hayDatos, numGrupos, totalValidos, totalRechazados,
                             sumaGeneral, maxGeneral, minGeneral, contVip,
                             mejorGrupo, maxPromGrupo, peorGrupo, minPromGrupo);
                     break;
@@ -105,74 +109,62 @@ public class EJ16_469 {
                     break;
                 default:
                     System.out.println("Opción no válida. Seleccione 1, 2 o 3.");
+                    break;
             }
         } while (opcionMenu != 3);
-        scanner.close();
+        sc.close();
     }
-    public static int validarRango(Scanner scanner, String mensaje, int min, int max) {
-        int dato;
-        System.out.print(mensaje);
-        while (true) {
-            if (scanner.hasNextInt()) {
-                dato = scanner.nextInt();
-                if (dato >= min && dato <= max) {
-                    return dato;
-                }
-            } else {
-                scanner.next();
-            }
-            contadorRechazados++;
-            System.out.print("Error: Saldo fuera de rango ($" + min + " - $" + max + "). Intente nuevamente: ");
-        }
-    }
-    public static String clasificarSaldo(int saldo) {
+    public String clasificarSaldo(int saldo) {
         if (saldo < 3000) {
             if (saldo < 1000) return "MUY BAJO";
             else              return "BAJO";
         } else {
             int tramo = saldo / 3000;
             switch (tramo) {
-                case 1:  return "MEDIO";
-                case 2:  return "ALTO";
-                default: return "EXCELENTE";
+                case 1:
+                    return "MEDIO";
+                case 2:
+                    return "ALTO";
+                default:
+                    return "EXCELENTE";
             }
         }
     }
-    public static String clasificarGrupo(double promedio) {
-        if (promedio < 3000)      return "GRUPO BAJO";
-        else if (promedio < 6000) return "GRUPO MEDIO";
-        else if (promedio < 9000) return "GRUPO ALTO";
-        else                      return "GRUPO EXCELENTE";
+    public String clasificarGrupo(float promedio) {
+        if (promedio < 3000.0f)      return "GRUPO BAJO";
+        else if (promedio < 6000.0f) return "GRUPO MEDIO";
+        else if (promedio < 9000.0f) return "GRUPO ALTO";
+        else                         return "GRUPO EXCELENTE";
     }
-    public static void mostrarInformeGeneral(boolean datosCargados, int totalGrupos, int totalValid,
-                                             int totalRechaz, int sumaGen, int maxGen, int minGen,
-                                             int cuentasVip, int mejorGrp, double maxPromGrp,
-                                             int peorGrp, double minPromGrp) {
+    public void mostrarInformeGeneral(boolean datosCargados, int totalGrupos, int totalValid,
+                                      int totalRechaz, int sumaGen, int maxGen, int minGen,
+                                      int cuentasVip, int mejorGrp, float maxPromGrp,
+                                      int peorGrp, float minPromGrp) {
         if (!datosCargados) {
             System.out.println("Aviso: Aún no se han procesado transacciones para consultar.");
             return;
         }
         int totalIntentos = totalValid + totalRechaz;
-        double promGen = (totalValid > 0) ? ((double) sumaGen / totalValid) : 0.0;
-        double porcValid = (totalIntentos > 0) ? ((totalValid * 100.0) / totalIntentos) : 0.0;
-        double porcVip = (totalValid > 0) ? ((cuentasVip * 100.0) / totalValid) : 0.0;
-        String estadoBancario;
-        if (promGen < 3000)      estadoBancario = "CARTERA FINANCIERA BAJA";
-        else if (promGen < 6000) estadoBancario = "CARTERA FINANCIERA MEDIA";
-        else if (promGen < 9000) estadoBancario = "BUENA CARTERA FINANCIERA";
-        else                     estadoBancario = "CARTERA FINANCIERA EXCELENTE";
+        float promGen = (totalValid > 0) ? ((float) sumaGen / totalValid) : 0.0f;
+        float porcValid = (totalIntentos > 0) ? ((totalValid * 100.0f) / totalIntentos) : 0.0f;
+        float porcVip = (totalValid > 0) ? ((cuentasVip * 100.0f) / totalValid) : 0.0f;
+        String estadoBanco;
+        if (promGen < 3000.0f)      estadoBanco = "CARTERA BANCARIA CON LIQUIDEZ BAJA";
+        else if (promGen < 6000.0f) estadoBanco = "CARTERA BANCARIA CON LIQUIDEZ MEDIA";
+        else if (promGen < 9000.0f) estadoBanco = "CARTERA BANCARIA CON BUENA LIQUIDEZ";
+        else                        estadoBanco = "CARTERA BANCARIA CON LIQUIDEZ EXCELENTE";
         System.out.println("\n====================================================");
-        System.out.println("         INFORME GENERAL SISTEMA BANCARIO           ");
+        System.out.println("         INFORME GENERAL DEL SISTEMA BANCARIO       ");
         System.out.println("====================================================");
         System.out.println("Grupos procesados                 : " + totalGrupos);
-        System.out.println("Capital total administrado        : $" + sumaGen);
+        System.out.println("Capital total acumulado           : $" + sumaGen);
         System.out.printf("Registros válidos                 : %d (%.2f%%)%n", totalValid, porcValid);
         System.out.println("Registros rechazados              : " + totalRechaz);
-        System.out.printf("Promedio general de saldo         : $%.2f%n", promGen);
+        System.out.printf("Promedio general por cliente      : $%.2f%n", promGen);
         System.out.println("Saldo máximo registrado           : $" + maxGen);
         System.out.println("Saldo mínimo registrado           : $" + minGen);
         System.out.printf("Cuentas VIP ($9000+)              : %d (%.2f%%)%n", cuentasVip, porcVip);
-        System.out.println("Clasificación general             : " + estadoBancario);
+        System.out.println("Clasificación general             : " + estadoBanco);
         System.out.println("--- COMPARACIÓN ENTRE GRUPOS ---");
         System.out.printf("Mejor grupo: Grupo %d (Promedio: $%.2f)%n", mejorGrp, maxPromGrp);
         System.out.printf("Menor grupo: Grupo %d (Promedio: $%.2f)%n", peorGrp, minPromGrp);
